@@ -10,7 +10,7 @@
           </p>
         </div>
 
-        <form class="mt-8 grid gap-4" @submit.prevent="handleCreate">
+        <form class="mt-8 grid gap-4 space-y-6" @submit.prevent="handleCreate">
           <FloatLabel>
             <Dropdown
               v-model="role"
