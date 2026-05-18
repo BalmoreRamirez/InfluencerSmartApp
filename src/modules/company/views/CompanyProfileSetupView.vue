@@ -106,7 +106,12 @@
 <script setup lang="ts">
 import { useLocalStorage } from "@vueuse/core";
 import { useRouter } from "vue-router";
+import { onMounted } from 'vue';
 import DefaultLayout from "../../../layouts/DefaultLayout.vue";
+import useApi from '../../shared/composables/useApi';
+import useAuth from '../../shared/composables/useAuth';
+const api = useApi();
+const auth = useAuth();
 
 const router = useRouter();
 const form = useLocalStorage("profile.company.form", {
@@ -119,10 +124,42 @@ const form = useLocalStorage("profile.company.form", {
   contactEmail: ""
 });
 
-const completeProfile = () => {
-  localStorage.setItem("profile.company.complete", "true");
-  localStorage.setItem("profile.company.data", JSON.stringify(form.value));
-  router.push("/company");
+const getCompanyId = () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('session.user') || 'null');
+    return user?.company_id || 'company-1';
+  } catch (e) {
+    return 'company-1';
+  }
+};
+
+onMounted(async () => {
+  const companyId = auth.getCompanyId();
+  const res = await api.getCompany(companyId);
+  if (res && res.success && res.company) {
+    form.value.companyName = res.company.name || form.value.companyName;
+    form.value.industry = res.company.industry || form.value.industry;
+    // other fields may be absent in mock company object
+  }
+});
+
+const completeProfile = async () => {
+  const companyId = auth.getCompanyId();
+  const payload = {
+    name: form.value.companyName,
+    industry: form.value.industry,
+    description: form.value.description,
+    location: form.value.location,
+    website: form.value.website,
+    teamSize: form.value.teamSize,
+    contactEmail: form.value.contactEmail
+  };
+  const res = await api.updateCompany(companyId, payload);
+  if (res && res.success) {
+    localStorage.setItem("profile.company.complete", "true");
+    localStorage.setItem("profile.company.data", JSON.stringify(payload));
+    router.push("/company");
+  }
 };
 
 const skipForNow = () => {

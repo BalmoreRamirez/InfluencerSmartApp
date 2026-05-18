@@ -1,108 +1,47 @@
 <template>
   <InfluencerLayout>
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-12">
-      <nav class="flex flex-wrap gap-3 text-sm font-semibold text-slate-500">
-        <RouterLink class="rounded-full border border-brand-mist px-4 py-2" to="/influencer">
-          Dashboard
+    <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 py-12">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wide text-brand-primary">Propuestas</p>
+          <h1 class="text-3xl font-semibold text-brand-ink">Negociaciones activas</h1>
+          <p class="mt-2 text-sm text-slate-600">Las propuestas ahora reflejan invitaciones reales del mock API.</p>
+        </div>
+        <RouterLink class="rounded-full border border-brand-primary px-5 py-2 text-sm font-semibold text-brand-primary" to="/influencer/offers">
+          Ir a ofertas
         </RouterLink>
-        <RouterLink class="rounded-full border border-brand-mist px-4 py-2" to="/influencer/profile">
-          Completar perfil
-        </RouterLink>
-        <RouterLink
-          class="rounded-full border border-brand-primary px-4 py-2 text-brand-primary"
-          to="/influencer/proposals"
-        >
-          Ver propuestas
-        </RouterLink>
-      </nav>
-
-      <header class="space-y-3">
-        <p class="text-sm font-semibold uppercase tracking-wide text-brand-primary">Propuestas</p>
-        <h1 class="text-3xl font-semibold text-brand-ink">Ver propuestas</h1>
-        <p class="text-sm text-slate-600">
-          Revisa las propuestas activas y responde a las negociaciones.
-        </p>
       </header>
 
-      <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-500">
-        <button
-          class="rounded-full border border-brand-mist px-4 py-2"
-          type="button"
-          @click="selectedStatus = 'all'"
-        >
-          Todas
-        </button>
-        <button
-          class="rounded-full border border-brand-mist px-4 py-2"
-          type="button"
-          @click="selectedStatus = 'new'"
-        >
-          Nueva
-        </button>
-        <button
-          class="rounded-full border border-brand-mist px-4 py-2"
-          type="button"
-          @click="selectedStatus = 'counter'"
-        >
-          Contraoferta
-        </button>
-        <button
-          class="rounded-full border border-brand-mist px-4 py-2"
-          type="button"
-          @click="selectedStatus = 'accepted'"
-        >
-          Aceptada
-        </button>
-      </div>
+      <section class="flex flex-wrap gap-3 text-xs font-semibold text-slate-500">
+        <button class="rounded-full border border-brand-mist px-4 py-2" type="button" @click="selectedStatus = 'all'">Todas</button>
+        <button class="rounded-full border border-brand-mist px-4 py-2" type="button" @click="selectedStatus = 'pending'">Pendiente</button>
+        <button class="rounded-full border border-brand-mist px-4 py-2" type="button" @click="selectedStatus = 'negotiating'">Negociando</button>
+        <button class="rounded-full border border-brand-mist px-4 py-2" type="button" @click="selectedStatus = 'accepted'">Aceptada</button>
+        <button class="rounded-full border border-brand-mist px-4 py-2" type="button" @click="selectedStatus = 'rejected'">Rechazada</button>
+      </section>
 
       <section class="grid gap-4">
-        <article
-          v-for="proposal in filteredProposals"
-          :key="proposal.id"
-          class="rounded-3xl border border-brand-mist bg-white p-6 shadow-sm"
-        >
+        <article v-for="proposal in filteredProposals" :key="proposal.id" class="rounded-3xl border border-brand-mist bg-white p-6 shadow-sm">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p class="text-sm font-semibold text-brand-primary">{{ proposal.brand }}</p>
+              <p class="text-sm font-semibold text-brand-primary">{{ proposal.company }}</p>
               <h2 class="text-xl font-semibold text-brand-ink">{{ proposal.campaign }}</h2>
-              <p class="mt-2 text-sm text-slate-600">
-                Entregables: {{ proposal.deliverables }} · Fecha limite: {{ proposal.dueDate }}
-              </p>
+              <p class="mt-2 text-sm text-slate-600">Entregables: {{ proposal.deliverables }} · Estado actual: {{ proposal.statusLabel }}</p>
             </div>
-            <span
-              class="rounded-full border border-brand-mist px-3 py-1 text-xs font-semibold text-slate-500"
-            >
-              {{ proposal.statusLabel }}
-            </span>
+            <span class="rounded-full border border-brand-mist px-3 py-1 text-xs font-semibold text-slate-500">{{ proposal.createdAt }}</span>
           </div>
 
-          <div class="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-600">
-            <span>Presupuesto: {{ proposal.budget }}</span>
-            <span>Plataforma: {{ proposal.platform }}</span>
+          <div class="mt-4 grid gap-3 text-sm text-slate-600 md:grid-cols-3">
+            <div><span class="font-semibold text-slate-700">Brief:</span> {{ proposal.brief }}</div>
+            <div><span class="font-semibold text-slate-700">Presupuesto:</span> {{ proposal.budget }}</div>
+            <div><span class="font-semibold text-slate-700">Chat:</span> {{ proposal.hasConversation ? 'Disponible' : 'No creado' }}</div>
           </div>
 
           <div class="mt-6 flex flex-wrap gap-3">
-            <button
-              class="rounded-full bg-brand-success px-4 py-2 text-xs font-semibold text-white"
-              type="button"
-              @click="updateStatus(proposal.id, 'accepted')"
-            >
-              Aceptar
-            </button>
-            <button
-              class="rounded-full border border-brand-primary px-4 py-2 text-xs font-semibold text-brand-primary"
-              type="button"
-              @click="updateStatus(proposal.id, 'counter')"
-            >
-              Contraoferta
-            </button>
-            <button
-              class="rounded-full border border-brand-accent px-4 py-2 text-xs font-semibold text-brand-accent"
-              type="button"
-              @click="updateStatus(proposal.id, 'declined')"
-            >
-              Rechazar
-            </button>
+            <button class="rounded-full bg-brand-success px-4 py-2 text-xs font-semibold text-white" type="button" @click="updateStatus(proposal.id, 'accepted')">Aceptar</button>
+            <button class="rounded-full border border-brand-primary px-4 py-2 text-xs font-semibold text-brand-primary" type="button" @click="updateStatus(proposal.id, 'negotiating')">Negociar</button>
+            <button class="rounded-full border border-brand-accent px-4 py-2 text-xs font-semibold text-brand-accent" type="button" @click="updateStatus(proposal.id, 'rejected')">Rechazar</button>
+            <RouterLink v-if="proposal.hasConversation" class="rounded-full border border-brand-primary px-4 py-2 text-xs font-semibold text-brand-primary" :to="`/influencer/chat/${proposal.id}`">Abrir chat</RouterLink>
           </div>
         </article>
       </section>
@@ -111,73 +50,83 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useLocalStorage } from "@vueuse/core";
-import { RouterLink } from "vue-router";
-import InfluencerLayout from "../../../layouts/InfluencerLayout.vue";
+import { computed, onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import InfluencerLayout from '../../../layouts/InfluencerLayout.vue';
+import useApi from '../../shared/composables/useApi';
+import useAuth from '../../shared/composables/useAuth';
 
-type ProposalStatus = "new" | "accepted" | "counter" | "declined";
-type ProposalFilter = ProposalStatus | "all";
+type ProposalStatus = 'pending' | 'negotiating' | 'accepted' | 'rejected';
+type ProposalFilter = ProposalStatus | 'all';
 
-type Proposal = {
+type ProposalItem = {
   id: string;
-  brand: string;
   campaign: string;
+  company: string;
+  brief: string;
   deliverables: string;
-  dueDate: string;
   budget: string;
-  platform: string;
+  createdAt: string;
   status: ProposalStatus;
+  statusLabel: string;
+  hasConversation: boolean;
 };
 
-const proposalsStorage = useLocalStorage<Proposal[]>("influencer.proposals", [
-  {
-    id: "prop-001",
-    brand: "Nova Cosmetics",
-    campaign: "Lanzamiento verano",
-    deliverables: "2 reels + 4 stories",
-    dueDate: "15 Jun 2026",
-    budget: "$450",
-    platform: "Instagram",
-    status: "new"
-  },
-  {
-    id: "prop-002",
-    brand: "FitLab",
-    campaign: "Reto 30 dias",
-    deliverables: "1 video + 3 stories",
-    dueDate: "28 Jun 2026",
-    budget: "$320",
-    platform: "TikTok",
-    status: "counter"
-  }
-]);
+const api = useApi();
+const auth = useAuth();
+
+const selectedStatus = ref<ProposalFilter>('all');
+const proposals = ref<ProposalItem[]>([]);
 
 const statusLabel: Record<ProposalStatus, string> = {
-  new: "Nueva",
-  accepted: "Aceptada",
-  counter: "Contraoferta",
-  declined: "Rechazada"
+  pending: 'Pendiente',
+  negotiating: 'Negociando',
+  accepted: 'Aceptada',
+  rejected: 'Rechazada'
 };
 
-const proposals = computed(() =>
-  proposalsStorage.value.map((proposal) => ({
-    ...proposal,
-    statusLabel: statusLabel[proposal.status]
-  }))
-);
+const load = async () => {
+  const user = auth.getUser();
+  const influencerId = user?.influencer_id || 'influencer-1';
+  const res = await api.listCampaignInfluencers(influencerId);
+  const items = res?.success ? res.items || [] : [];
 
-const selectedStatus = ref<ProposalFilter>("all");
+  proposals.value = items.map((item: any) => ({
+    id: item.id,
+    campaign: item.campaign?.title || 'Campaña sin título',
+    company: item.company?.name || 'Empresa',
+    brief: item.brief?.call_to_action || item.brief?.target || 'Sin brief todavía',
+    deliverables: item.brief?.deliverables_description || 'Pendiente de brief',
+    budget: item.campaign?.budget ? `$${item.campaign.budget}` : '$0',
+    createdAt: item.created_at ? new Date(item.created_at).toLocaleDateString('es-ES') : '-',
+    status: mapStatus(item.status),
+    statusLabel: statusLabel[mapStatus(item.status)],
+    hasConversation: Boolean(item.conversation)
+  }));
+};
+
+const mapStatus = (status: string): ProposalStatus => {
+  if (status === 'accepted' || status === 'negotiating' || status === 'rejected') return status;
+  return 'pending';
+};
 
 const filteredProposals = computed(() => {
-  if (selectedStatus.value === "all") return proposals.value;
+  if (selectedStatus.value === 'all') return proposals.value;
   return proposals.value.filter((proposal) => proposal.status === selectedStatus.value);
 });
 
-const updateStatus = (id: string, status: ProposalStatus) => {
-  proposalsStorage.value = proposalsStorage.value.map((proposal) =>
-    proposal.id === id ? { ...proposal, status } : proposal
-  );
+const updateStatus = async (id: string, status: ProposalStatus) => {
+  if (status === 'pending') return;
+  if (status === 'accepted') {
+    await api.acceptInvitation(id);
+  } else if (status === 'negotiating') {
+    await api.negotiateInvitation(id);
+  } else {
+    await api.rejectInvitation(id);
+  }
+  await load();
 };
+
+onMounted(load);
 </script>
 

@@ -67,6 +67,10 @@ import FloatLabel from "primevue/floatlabel";
 import InputText from "primevue/inputtext";
 import Password from "primevue/password";
 import DefaultLayout from "../../../layouts/DefaultLayout.vue";
+import useApi from "../../shared/composables/useApi";
+import useAuth from "../../shared/composables/useAuth";
+const api = useApi();
+const auth = useAuth();
 
 const router = useRouter();
 const email = useLocalStorage("login.email", "");
@@ -79,18 +83,27 @@ const roleByEmail = (value: string) => {
   return "guest";
 };
 
-const handleLogin = () => {
-  const role = roleByEmail(email.value.trim());
-  localStorage.setItem("session.role", role);
+const handleLogin = async () => {
+  const res = await api.login({ email: email.value?.trim(), password: password.value });
+  if (!res || !res.success) {
+    // fallback: determine role locally
+    const role = roleByEmail(email.value.trim());
+    auth.setSession(null, role);
+    router.push("/");
+    return;
+  }
+
+  const role = res.role;
+  auth.setSession(res.user, role);
 
   if (role === "influencer") {
-    const completed = localStorage.getItem("profile.influencer.complete") === "true";
+    const completed = localStorage.getItem("profile.influencer.complete") === "true" || !!res.user?.influencer_id;
     router.push(completed ? "/influencer" : "/onboarding/influencer");
     return;
   }
 
   if (role === "company") {
-    const completed = localStorage.getItem("profile.company.complete") === "true";
+    const completed = localStorage.getItem("profile.company.complete") === "true" || !!res.user?.company_id;
     router.push(completed ? "/company" : "/onboarding/company");
     return;
   }
