@@ -156,10 +156,8 @@ export default function useWallet() {
     const companyId = auth.getCompanyId();
     const res = await api.purchaseCredits(companyId, amount);
     if (res && res.success) {
-      // update local state
       wallet.value = res.wallet;
       balance.value = res.wallet.balance;
-      // refresh transactions from API
       const txRes = await api.listTransactions(res.wallet.id);
       if (txRes && txRes.success) transactions.value = txRes.transactions || [];
       saveCache();
@@ -168,6 +166,20 @@ export default function useWallet() {
     return res;
   };
 
-  instance = { wallet, balance, transactions, loading, loadWallet, loadTransactions, purchase };
+  const processPayment = async (amount: number, card: { number: string; name: string; expiry: string; cvv: string }) => {
+    const companyId = auth.getCompanyId();
+    const res = await api.processPayment(companyId, amount, card);
+    if (res && res.success) {
+      wallet.value = res.wallet;
+      balance.value = res.wallet.balance;
+      const txRes = await api.listTransactions(res.wallet.id);
+      if (txRes && txRes.success) transactions.value = txRes.transactions || [];
+      saveCache();
+      saveTxCache();
+    }
+    return res;
+  };
+
+  instance = { wallet, balance, transactions, loading, loadWallet, loadTransactions, purchase, processPayment };
   return instance;
 }

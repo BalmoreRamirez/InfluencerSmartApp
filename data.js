@@ -9,6 +9,14 @@ const db = {
       email: 'acme@example.com',
       industry: 'Retail',
       created_at: '2026-05-18T08:00:00Z'
+    },
+    // company-2: isolated seed for mutation tests (no campaigns, clean wallet)
+    {
+      id: 'company-2',
+      name: 'Beta Industries',
+      email: 'beta@example.com',
+      industry: 'Tech',
+      created_at: '2026-05-18T08:00:00Z'
     }
   ],
 
@@ -18,6 +26,12 @@ const db = {
       company_id: 'company-1',
       balance: 100,
       updated_at: '2026-05-18T08:00:00Z'
+    },
+    {
+      id: 'wallet-2',
+      company_id: 'company-2',
+      balance: 200,
+      updated_at: '2026-05-18T08:00:00Z'
     }
   ],
 
@@ -26,6 +40,13 @@ const db = {
       id: 'tx-1',
       wallet_id: 'wallet-1',
       amount: 100,
+      transaction_type: 'purchase',
+      created_at: '2026-05-18T08:00:00Z'
+    },
+    {
+      id: 'tx-2',
+      wallet_id: 'wallet-2',
+      amount: 200,
       transaction_type: 'purchase',
       created_at: '2026-05-18T08:00:00Z'
     }
@@ -51,6 +72,17 @@ const db = {
       niche: 'Fitness',
       media_kit_url: '',
       created_at: '2026-04-20T09:00:00Z'
+    },
+    // influencer-3: expired subscription — to test subscription gating
+    {
+      id: 'influencer-3',
+      full_name: 'Ana Garcia',
+      email: 'ana@example.com',
+      followers: 15000,
+      engagement_rate: 0.038,
+      niche: 'Belleza',
+      media_kit_url: '',
+      created_at: '2026-03-10T10:00:00Z'
     }
   ],
 
@@ -72,6 +104,15 @@ const db = {
       status: 'expired',
       expires_at: '2026-05-01T00:00:00Z',
       created_at: '2026-04-20T09:00:00Z'
+    },
+    {
+      id: 'sub-3',
+      influencer_id: 'influencer-3',
+      plan_name: 'Pro',
+      price: 50,
+      status: 'cancelled',
+      expires_at: '2026-04-15T00:00:00Z',
+      created_at: '2026-03-10T10:00:00Z'
     }
   ],
 
@@ -199,6 +240,17 @@ const db = {
       id: 'conv-1',
       campaign_influencer_id: 'ci-1',
       created_at: '2026-05-18T09:10:00Z'
+    },
+    // conv-2/conv-3: were missing — every invite must create a conversation
+    {
+      id: 'conv-2',
+      campaign_influencer_id: 'ci-2',
+      created_at: '2026-05-16T12:10:00Z'
+    },
+    {
+      id: 'conv-3',
+      campaign_influencer_id: 'ci-3',
+      created_at: '2026-05-17T18:00:00Z'
     }
   ],
 
@@ -220,11 +272,64 @@ const db = {
       message_type: 'text',
       content: 'Gracias, reviso el brief y te confirmo.',
       created_at: '2026-05-18T09:15:00Z'
+    },
+    {
+      id: 'msg-3',
+      conversation_id: 'conv-2',
+      sender_id: 'company-1',
+      sender_type: 'company',
+      message_type: 'system',
+      content: 'Invitación enviada a Sofia Perez',
+      created_at: '2026-05-16T12:10:05Z'
+    },
+    {
+      id: 'msg-4',
+      conversation_id: 'conv-2',
+      sender_id: 'influencer-1',
+      sender_type: 'influencer',
+      message_type: 'text',
+      content: 'Acepto la colaboración. ¿Cuándo iniciamos?',
+      created_at: '2026-05-16T13:00:00Z'
+    },
+    {
+      id: 'msg-5',
+      conversation_id: 'conv-3',
+      sender_id: 'company-1',
+      sender_type: 'company',
+      message_type: 'system',
+      content: 'Invitación enviada a Sofia Perez',
+      created_at: '2026-05-17T18:00:05Z'
+    },
+    {
+      id: 'msg-6',
+      conversation_id: 'conv-3',
+      sender_id: 'influencer-1',
+      sender_type: 'influencer',
+      message_type: 'text',
+      content: 'Me interesa pero quisiera negociar el alcance.',
+      created_at: '2026-05-17T19:30:00Z'
     }
   ],
 
   users: [
-    // Usuarios para auth (simplificado)
+    // login quick-fill credentials (empresa@gmail.com, influencer@gmail.com, admin@gmail.com)
+    {
+      id: 'user-empresa-1',
+      email: 'empresa@gmail.com',
+      role: 'company',
+      company_id: 'company-1'
+    },
+    {
+      id: 'user-influencer-test',
+      email: 'influencer@gmail.com',
+      role: 'influencer',
+      influencer_id: 'influencer-1'
+    },
+    {
+      id: 'user-admin-1',
+      email: 'admin@gmail.com',
+      role: 'admin'
+    },
     {
       id: 'user-company-1',
       email: 'acme-admin@example.com',
@@ -236,6 +341,12 @@ const db = {
       email: 'sofia@example.com',
       role: 'influencer',
       influencer_id: 'influencer-1'
+    },
+    {
+      id: 'user-company-2',
+      email: 'beta@example.com',
+      role: 'company',
+      company_id: 'company-2'
     }
   ]
 };

@@ -61,6 +61,21 @@ const mockApi = {
     return { success: true, wallet, tx };
   },
 
+  // DEV MODE: simulates credit card processing. Use 4000000000000002 to trigger decline.
+  async processPayment(companyId: string, amount: number, card: { number: string; name: string; expiry: string; cvv: string }) {
+    await delay(2200); // simulate gateway latency
+    const digits = card.number.replace(/\s/g, '');
+    if (digits === '4000000000000002') return { success: false, error: 'card_declined', message: 'Tarjeta rechazada. Usa otra tarjeta.' };
+    if (digits.length < 13) return { success: false, error: 'invalid_card', message: 'Número de tarjeta inválido.' };
+    const wallet = findWalletByCompany(companyId);
+    if (!wallet) return { success: false, error: 'wallet_not_found', message: 'Wallet no encontrado.' };
+    const tx = { id: `tx-${Date.now()}`, wallet_id: wallet.id, amount, transaction_type: 'purchase', created_at: new Date().toISOString() };
+    db.wallet_transactions.push(tx);
+    wallet.balance = (wallet.balance || 0) + amount;
+    wallet.updated_at = new Date().toISOString();
+    return { success: true, wallet, tx };
+  },
+
   async listCampaigns(companyId?: string) {
     await delay(150);
     const items = companyId ? db.campaigns.filter((c: any) => c.company_id === companyId) : db.campaigns;
@@ -69,8 +84,17 @@ const mockApi = {
 
   async createCampaign(companyId: string, payload: any) {
     await delay(200);
+    const CAMPAIGN_COST = 10;
+    const wallet = findWalletByCompany(companyId);
+    if (wallet) {
+      if ((wallet.balance || 0) < CAMPAIGN_COST) return { success: false, error: 'insufficient_credits' };
+      const tx = { id: `tx-${Date.now()}-campaign`, wallet_id: wallet.id, amount: -CAMPAIGN_COST, transaction_type: 'create_campaign', created_at: new Date().toISOString() };
+      db.wallet_transactions.push(tx);
+      wallet.balance = (wallet.balance || 0) - CAMPAIGN_COST;
+      wallet.updated_at = new Date().toISOString();
+    }
     const id = `campaign-${Date.now()}`;
-    const campaign = { id, company_id: companyId, title: payload.title || 'Untitled', objective: payload.objective || '', budget: payload.budget || 0, credits_used: payload.credits_used || 0, status: 'draft', created_at: new Date().toISOString() };
+    const campaign = { id, company_id: companyId, title: payload.title || 'Untitled', objective: payload.objective || '', budget: payload.budget || 0, credits_used: CAMPAIGN_COST, status: 'draft', created_at: new Date().toISOString() };
     db.campaigns.push(campaign);
     return { success: true, campaign };
   },
@@ -219,6 +243,25 @@ const mockApi = {
     await delay(120);
     const items = db.wallet_transactions.filter((t: any) => t.wallet_id === walletId).sort((a: any, b: any) => (a.created_at < b.created_at ? 1 : -1));
     return { success: true, transactions: items };
+  },
+
+  async listCompanyConversations(companyId: string) {
+    await delay(150);
+    const campaigns = db.campaigns.filter((c: any) => c.company_id === companyId);
+    const campaignIds = campaigns.map((c: any) => c.id);
+    const cis = db.campaign_influencers.filter((ci: any) => campaignIds.includes(ci.campaign_id));
+    const items = cis.map((ci: any) => {
+      const campaign    = campaigns.find((c: any) => c.id === ci.campaign_id) || null;
+      const influencer  = db.influencers.find((i: any) => i.id === ci.influencer_id) || null;
+      const conversation = db.conversations.find((c: any) => c.campaign_influencer_id === ci.id) || null;
+      const messages    = conversation
+        ? db.messages
+            .filter((m: any) => m.conversation_id === conversation.id)
+            .sort((a: any, b: any) => (a.created_at > b.created_at ? -1 : 1))
+        : [];
+      return { ci, campaign, influencer, conversation, lastMessage: messages[0] || null };
+    }).filter((item: any) => item.conversation !== null);
+    return { success: true, items };
   },
 
   async getCompany(companyId: string) {

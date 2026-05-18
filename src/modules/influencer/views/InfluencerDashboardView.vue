@@ -1,382 +1,466 @@
 <template>
   <InfluencerLayout>
-    <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 py-12">
-      <header class="flex flex-wrap items-center justify-between gap-6">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-4">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-wide text-brand-primary">Panel</p>
-          <h1 class="text-3xl font-semibold text-brand-ink">{{ influencerName }} dashboard</h1>
-          <p class="mt-2 text-sm text-slate-600">Gestiona invitaciones, campañas activas, contenido y métricas.</p>
+          <p class="text-xs font-semibold uppercase tracking-widest text-brand-success">Panel de control</p>
+          <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-brand-ink">{{ influencerName }}</h1>
         </div>
-        <div class="flex flex-wrap gap-3">
-          <RouterLink class="rounded-full bg-brand-primary px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-primary/20" to="/influencer/profile">
-            {{ profileComplete ? 'Perfil completo' : 'Completar perfil' }}
-          </RouterLink>
-          <RouterLink class="rounded-full border border-brand-primary px-5 py-2 text-sm font-semibold text-brand-primary" to="/influencer/offers">
-            Ver invitaciones
-          </RouterLink>
-          <RouterLink class="rounded-full border border-brand-primary px-5 py-2 text-sm font-semibold text-brand-primary" to="/influencer/proposals">
-            Ver propuestas
-          </RouterLink>
-          <button class="rounded-full border border-brand-accent px-5 py-2 text-sm font-semibold text-brand-accent" type="button" @click="logout">
-            Cerrar sesion
-          </button>
-        </div>
+        <RouterLink
+          v-if="!profileComplete"
+          to="/influencer/profile"
+          class="inline-flex items-center gap-2 rounded-xl bg-brand-warn px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-warn/90"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          Completar perfil
+        </RouterLink>
       </header>
 
-      <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-        <div class="rounded-2xl border border-brand-mist bg-white p-6 shadow-sm">
-          <p class="text-sm font-semibold text-slate-500">Invitaciones</p>
-          <p class="mt-4 text-3xl font-semibold text-brand-ink">{{ invitationSummary.total }}</p>
-          <p class="mt-2 text-sm text-slate-500">{{ invitationSummary.pending }} pendientes, {{ invitationSummary.negotiating }} negociando</p>
+      <!-- KPI cards -->
+      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <div class="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div class="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-brand-primary" />
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Invitaciones</p>
+            <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-primary">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </span>
+          </div>
+          <p class="mt-3 text-3xl font-bold tracking-tight text-brand-ink">{{ invitationSummary.total }}</p>
+          <p class="mt-1 text-xs text-slate-400">{{ invitationSummary.pending }} pendientes · {{ invitationSummary.negotiating }} negociando</p>
         </div>
-        <div class="rounded-2xl border border-brand-mist bg-white p-6 shadow-sm">
-          <p class="text-sm font-semibold text-slate-500">Campañas activas</p>
-          <p class="mt-4 text-3xl font-semibold text-brand-ink">{{ invitationSummary.accepted }}</p>
-          <p class="mt-2 text-sm text-slate-500">{{ invitationSummary.approvedContent }} contenidos aprobados</p>
+
+        <div class="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div class="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-emerald-400" />
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Campañas activas</p>
+            <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-500">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+              </svg>
+            </span>
+          </div>
+          <p class="mt-3 text-3xl font-bold tracking-tight text-brand-ink">{{ invitationSummary.accepted }}</p>
+          <p class="mt-1 text-xs text-slate-400">{{ invitationSummary.approvedContent }} contenidos aprobados</p>
         </div>
-        <div class="rounded-2xl border border-brand-mist bg-white p-6 shadow-sm">
-          <p class="text-sm font-semibold text-slate-500">Engagement promedio</p>
-          <p class="mt-4 text-3xl font-semibold text-brand-ink">{{ metricSummary.engagementRate }}%</p>
-          <p class="mt-2 text-sm text-slate-500">Basado en tus campañas recientes</p>
+
+        <div class="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div class="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-violet-500" />
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Engagement</p>
+            <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-500">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+              </svg>
+            </span>
+          </div>
+          <p class="mt-3 text-3xl font-bold tracking-tight text-brand-ink">{{ metricSummary.engagementRate }}%</p>
+          <p class="mt-1 text-xs text-slate-400">Basado en campañas recientes</p>
         </div>
-        <div class="rounded-2xl border border-brand-mist bg-white p-6 shadow-sm">
-          <p class="text-sm font-semibold text-slate-500">Suscripción</p>
-          <p class="mt-4 text-3xl font-semibold text-brand-ink">{{ subscriptionBadge }}</p>
-          <p class="mt-2 text-sm text-slate-500">{{ subscriptionText }}</p>
+
+        <div class="relative overflow-hidden rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div class="absolute inset-x-0 top-0 h-[3px] rounded-t-2xl bg-amber-400" />
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Suscripción</p>
+            <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-500">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+              </svg>
+            </span>
+          </div>
+          <p class="mt-3 text-3xl font-bold tracking-tight text-brand-ink">{{ subscriptionBadge }}</p>
+          <p class="mt-1 text-xs text-slate-400">{{ subscriptionText }}</p>
         </div>
+
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
-        <div class="rounded-3xl border border-brand-mist bg-white p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 class="text-lg font-semibold text-brand-ink">Métricas visuales</h2>
-              <p class="mt-2 text-sm text-slate-600">Un vistazo rápido a tus campañas y resultados.</p>
-            </div>
-            <span class="rounded-full border border-brand-mist px-3 py-1 text-xs font-semibold text-slate-500">{{ campaignItems.length }} campañas</span>
-          </div>
+      <!-- Main grid -->
+      <section class="grid gap-6 xl:grid-cols-3">
 
-          <div class="mt-6 grid gap-5 lg:grid-cols-2">
-            <div>
-              <p class="text-sm font-semibold text-slate-500">Alcance total</p>
-              <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div class="h-full rounded-full bg-brand-primary" :style="{ width: metricBars.reach }"></div>
-              </div>
-              <p class="mt-2 text-sm text-slate-700">{{ metricSummary.reach.toLocaleString() }} personas alcanzadas</p>
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-500">Clicks</p>
-              <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div class="h-full rounded-full bg-brand-accent" :style="{ width: metricBars.clicks }"></div>
-              </div>
-              <p class="mt-2 text-sm text-slate-700">{{ metricSummary.clicks.toLocaleString() }} clics totales</p>
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-500">Conversiones</p>
-              <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div class="h-full rounded-full bg-brand-success" :style="{ width: metricBars.conversions }"></div>
-              </div>
-              <p class="mt-2 text-sm text-slate-700">{{ metricSummary.conversions }} conversiones registradas</p>
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-500">Tasa de cierre</p>
-              <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div class="h-full rounded-full bg-brand-warn" :style="{ width: metricBars.closeRate }"></div>
-              </div>
-              <p class="mt-2 text-sm text-slate-700">{{ metricSummary.closeRate }}% promedio de cierre</p>
-            </div>
-          </div>
+        <!-- Left: metrics + campaigns -->
+        <div class="flex flex-col gap-6 xl:col-span-2">
 
-          <div class="mt-8">
-            <p class="text-sm font-semibold text-slate-500">Campañas en curso</p>
-            <div class="mt-4 grid gap-4 md:grid-cols-2">
-              <div v-for="item in campaignItems" :key="item.id" class="rounded-2xl border border-brand-mist/70 bg-slate-50 p-4">
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <p class="font-semibold text-brand-ink">{{ item.campaign.title }}</p>
-                    <p class="text-sm text-slate-500">{{ item.company?.name || 'Empresa' }}</p>
-                  </div>
-                  <span class="rounded-full px-3 py-1 text-xs font-semibold" :class="statusBadgeClass(item.status)">{{ item.status }}</span>
+          <!-- Metric bars -->
+          <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold text-brand-ink">Métricas de rendimiento</h2>
+              <span class="rounded-full border border-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-500">
+                {{ campaignItems.length }} campañas
+              </span>
+            </div>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div v-for="bar in metricBars" :key="bar.label">
+                <div class="flex items-center justify-between text-xs">
+                  <p class="font-semibold text-slate-500">{{ bar.label }}</p>
+                  <p class="font-bold text-brand-ink">{{ bar.display }}</p>
                 </div>
-
-                <div class="mt-4 grid grid-cols-3 gap-3 text-sm">
-                  <div>
-                    <p class="text-slate-500">Entrega</p>
-                    <p class="font-semibold text-brand-ink">{{ submissionsCount(item) }}</p>
-                  </div>
-                  <div>
-                    <p class="text-slate-500">Clicks</p>
-                    <p class="font-semibold text-brand-ink">{{ item.metrics?.clicks || 0 }}</p>
-                  </div>
-                  <div>
-                    <p class="text-slate-500">Reach</p>
-                    <p class="font-semibold text-brand-ink">{{ item.metrics?.reach || 0 }}</p>
-                  </div>
-                </div>
-
-                <div class="mt-4 flex gap-3 text-sm">
-                  <RouterLink class="font-semibold text-brand-primary" to="/influencer/offers">Abrir invitaciones</RouterLink>
-                  <RouterLink class="font-semibold text-brand-primary" to="/influencer/proposals">Negociación</RouterLink>
+                <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    class="h-full rounded-full transition-all duration-700"
+                    :class="bar.color"
+                    :style="{ width: bar.width }"
+                  />
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- Campaigns in progress -->
+          <div class="rounded-2xl border border-slate-100 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <h2 class="font-semibold text-brand-ink">Campañas en curso</h2>
+              <RouterLink class="text-xs font-semibold text-brand-primary transition hover:opacity-70" to="/influencer/offers">
+                Ver todas →
+              </RouterLink>
+            </div>
+
+            <!-- Table header -->
+            <div class="grid grid-cols-[1fr_72px_72px_88px_80px] items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-6 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <span>Campaña</span>
+              <span class="text-right">Entregas</span>
+              <span class="text-right">Clicks</span>
+              <span class="text-center">Estado</span>
+              <span />
+            </div>
+
+            <div class="divide-y divide-slate-50">
+              <div
+                v-for="item in campaignItems"
+                :key="item.id"
+                class="grid grid-cols-[1fr_72px_72px_88px_80px] items-center gap-2 px-6 py-4 transition hover:bg-slate-50/60"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span
+                    class="h-8 w-[3px] flex-shrink-0 rounded-full"
+                    :class="item.status === 'accepted' ? 'bg-emerald-400' : item.status === 'negotiating' ? 'bg-amber-400' : 'bg-slate-200'"
+                  />
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-brand-ink">{{ item.campaign?.title }}</p>
+                    <p class="truncate text-xs text-slate-400">{{ item.company?.name || 'Empresa' }}</p>
+                  </div>
+                </div>
+                <p class="text-right text-sm font-semibold text-brand-ink">{{ item.submissions?.length || 0 }}</p>
+                <p class="text-right text-sm font-semibold text-brand-ink">{{ item.metrics?.clicks || 0 }}</p>
+                <div class="flex justify-center">
+                  <span
+                    class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    :class="statusClass(item.status)"
+                  >
+                    {{ statusLabel(item.status) }}
+                  </span>
+                </div>
+                <div class="flex justify-end">
+                  <RouterLink
+                    v-if="item.conversation"
+                    :to="`/influencer/chat/${item.id}`"
+                    class="text-xs font-semibold text-brand-primary transition hover:opacity-70"
+                  >
+                    Chat →
+                  </RouterLink>
+                </div>
+              </div>
+
+              <div v-if="!campaignItems.length" class="px-6 py-10 text-center text-sm text-slate-400">
+                Sin campañas activas aún
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <div class="space-y-6">
-          <div class="rounded-3xl border border-brand-mist bg-white p-6 shadow-sm">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg font-semibold text-brand-ink">Perfil</h2>
-                <p class="mt-1 text-sm text-slate-600">Resumen de la información registrada.</p>
-              </div>
-              <span class="rounded-full border border-brand-mist px-3 py-1 text-xs font-semibold text-slate-500">{{ profileComplete ? 'Completo' : 'Incompleto' }}</span>
+        <!-- Right column -->
+        <div class="flex flex-col gap-4">
+
+          <!-- Profile summary -->
+          <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <p class="font-semibold text-brand-ink">Perfil</p>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                :class="profileComplete ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'"
+              >
+                {{ profileComplete ? '✓ Completo' : 'Incompleto' }}
+              </span>
             </div>
 
-            <div v-if="profileData" class="mt-6 grid gap-4">
-              <div class="rounded-2xl bg-slate-50 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Identidad</p>
-                <p class="mt-2 text-sm text-slate-700">{{ profileData.fullName }}</p>
-                <p class="text-sm text-slate-700">{{ profileData.country }} · {{ profileData.city }}</p>
+            <div v-if="profileData" class="mt-4 space-y-2">
+              <div class="rounded-xl bg-slate-50 px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Identidad</p>
+                <p class="mt-1 text-sm font-medium text-brand-ink">{{ profileData.fullName }}</p>
+                <p class="text-xs text-slate-400">{{ profileData.country }} · {{ profileData.city }}</p>
               </div>
-              <div class="rounded-2xl bg-slate-50 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Nicho y disponibilidad</p>
-                <p class="mt-2 text-sm text-slate-700">{{ profileData.niche }}</p>
-                <p class="text-sm text-slate-700">{{ profileData.availability }}</p>
+              <div class="rounded-xl bg-slate-50 px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Nicho y disponibilidad</p>
+                <p class="mt-1 text-sm font-medium text-brand-ink">{{ profileData.niche }}</p>
+                <p class="text-xs text-slate-400">{{ profileData.availability }}</p>
               </div>
-              <div class="rounded-2xl bg-slate-50 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Cuentas sociales</p>
-                <p class="mt-2 text-sm text-slate-700">{{ formatList(profileData.socialAccounts) }}</p>
+              <div class="rounded-xl bg-slate-50 px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Cuentas sociales</p>
+                <p class="mt-1 text-sm text-slate-600">{{ formatList(profileData.socialAccounts) }}</p>
               </div>
-              <div class="rounded-2xl bg-slate-50 p-4">
-                <p class="text-xs font-semibold uppercase text-slate-500">Servicios</p>
-                <p class="mt-2 text-sm text-slate-700">{{ formatList(profileData.servicePricing) }}</p>
+              <div class="rounded-xl bg-slate-50 px-4 py-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Servicios</p>
+                <p class="mt-1 text-sm text-slate-600">{{ formatList(profileData.servicePricing) }}</p>
               </div>
             </div>
 
-            <div v-else class="mt-6 text-sm text-slate-600">Aun no hay datos guardados en el perfil.</div>
+            <RouterLink
+              to="/influencer/profile"
+              class="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-slate-500 transition hover:border-brand-primary hover:text-brand-primary"
+            >
+              Editar perfil →
+            </RouterLink>
           </div>
 
-          <div class="rounded-3xl border border-brand-mist bg-white p-6 shadow-sm">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-lg font-semibold text-brand-ink">Actividad reciente</h2>
-              <RouterLink class="text-sm font-semibold text-brand-primary" to="/influencer/proposals">Ver todo</RouterLink>
+          <!-- Recent activity -->
+          <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <p class="font-semibold text-brand-ink">Actividad reciente</p>
+              <RouterLink class="text-xs font-semibold text-brand-primary transition hover:opacity-70" to="/influencer/proposals">
+                Ver todo →
+              </RouterLink>
             </div>
-            <ul class="mt-4 space-y-3 text-sm text-slate-600">
-              <li v-for="item in recentActivity" :key="item.key" class="rounded-xl bg-slate-50 px-3 py-2">
-                <p class="font-medium text-brand-ink">{{ item.title }}</p>
-                <p class="text-slate-500">{{ item.detail }}</p>
+            <ul class="mt-4 space-y-0">
+              <li v-for="(item, idx) in recentActivity" :key="item.key" class="flex gap-3">
+                <div class="flex flex-col items-center">
+                  <span class="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-brand-success/60" />
+                  <span v-if="idx < recentActivity.length - 1" class="mt-1 w-px flex-1 bg-slate-100" style="min-height:16px" />
+                </div>
+                <div class="pb-3 min-w-0">
+                  <p class="text-sm font-medium leading-snug text-brand-ink">{{ item.title }}</p>
+                  <p class="mt-0.5 truncate text-xs text-slate-400">{{ item.detail }}</p>
+                </div>
+              </li>
+              <li v-if="!recentActivity.length" class="py-4 text-center text-sm text-slate-400">
+                Sin actividad reciente
               </li>
             </ul>
           </div>
 
-          <div class="rounded-3xl border border-brand-mist bg-white p-6 shadow-sm">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-lg font-semibold text-brand-ink">Checklist rápido</h2>
-              <RouterLink class="text-sm font-semibold text-brand-primary" to="/influencer/profile">Editar</RouterLink>
-            </div>
-            <ul class="mt-4 space-y-3 text-sm text-slate-600">
-              <li class="flex items-start gap-3">
-                <span class="mt-1 h-2 w-2 rounded-full" :class="profileComplete ? 'bg-brand-success' : 'bg-brand-warn'"></span>
-                Completar perfil con cuentas, nicho y servicios.
+          <!-- Quick checklist -->
+          <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <p class="font-semibold text-brand-ink">Checklist</p>
+            <ul class="mt-3 space-y-2.5">
+              <li class="flex items-start gap-2.5">
+                <span
+                  class="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full"
+                  :class="profileComplete ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-500'"
+                >
+                  <svg v-if="profileComplete" class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                  <svg v-else class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                  </svg>
+                </span>
+                <p class="text-xs text-slate-600">Completar perfil con cuentas, nicho y servicios</p>
               </li>
-              <li class="flex items-start gap-3">
-                <span class="mt-1 h-2 w-2 rounded-full bg-brand-primary"></span>
-                Revisar invitaciones nuevas y negociar a tiempo.
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary">
+                  <svg class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                  </svg>
+                </span>
+                <p class="text-xs text-slate-600">Revisar invitaciones y negociar a tiempo</p>
               </li>
-              <li class="flex items-start gap-3">
-                <span class="mt-1 h-2 w-2 rounded-full bg-brand-accent"></span>
-                Subir borradores y responder feedback de marca.
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-500">
+                  <svg class="h-2.5 w-2.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                  </svg>
+                </span>
+                <p class="text-xs text-slate-600">Subir borradores y responder feedback</p>
               </li>
             </ul>
           </div>
+
         </div>
       </section>
+
     </div>
   </InfluencerLayout>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from "vue";
-import { useLocalStorage } from "@vueuse/core";
-import { RouterLink, useRouter } from "vue-router";
-import InfluencerLayout from "../../../layouts/InfluencerLayout.vue";
+import { onMounted, ref, computed } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
+import { RouterLink } from 'vue-router';
+import InfluencerLayout from '../../../layouts/InfluencerLayout.vue';
 import useApi from '../../shared/composables/useApi';
 import useAuth from '../../shared/composables/useAuth';
 
-const router = useRouter();
-const profileComplete = useLocalStorage("profile.influencer.complete", false);
-const api = useApi();
+const api  = useApi();
 const auth = useAuth();
 
+const profileComplete = useLocalStorage('profile.influencer.complete', false);
 const profileData = ref<null | {
-  fullName: string;
-  birthDate: string;
-  dui: string;
-  country: string;
-  city: string;
-  niche: string;
-  bio: string;
-  socialAccounts: string[];
-  servicePricing: string[];
-  availablePlatforms: string[];
-  availability: string;
-  profilePhoto: string;
+  fullName: string; birthDate: string; dui: string; country: string; city: string;
+  niche: string; bio: string; socialAccounts: string[]; servicePricing: string[];
+  availablePlatforms: string[]; availability: string; profilePhoto: string;
 }>(null);
 
-const influencerName = ref('Dashboard influencer');
-const campaignItems = ref<any[]>([]);
-const subscription = ref<any | null>(null);
+const influencerName    = ref('Dashboard');
+const campaignItems     = ref<any[]>([]);
+const subscription      = ref<any | null>(null);
 const invitationSummary = ref({ total: 0, pending: 0, negotiating: 0, accepted: 0, approvedContent: 0 });
-const metricSummary = ref({ reach: 0, clicks: 0, conversions: 0, engagementRate: 0, closeRate: 0 });
-const recentActivity = ref<any[]>([]);
+const metricSummary     = ref({ reach: 0, clicks: 0, conversions: 0, engagementRate: 0, closeRate: 0 });
+const recentActivity    = ref<any[]>([]);
 
+// ── Metric bars with proper relative scale ────────────────────────────────
 const metricBars = computed(() => {
-  const maxReach = Math.max(metricSummary.value.reach, 1);
-  const maxClicks = Math.max(metricSummary.value.clicks, 1);
-  const maxConversions = Math.max(metricSummary.value.conversions, 1);
-  return {
-    reach: `${Math.min(100, Math.round((metricSummary.value.reach / maxReach) * 100))}%`,
-    clicks: `${Math.min(100, Math.round((metricSummary.value.clicks / maxClicks) * 100))}%`,
-    conversions: `${Math.min(100, Math.round((metricSummary.value.conversions / maxConversions) * 100))}%`,
-    closeRate: `${Math.min(100, Math.round(metricSummary.value.closeRate || 0))}%`
-  };
+  const { reach, clicks, conversions, closeRate } = metricSummary.value;
+  const REACH_REF = 50_000; // reference "good reach"
+  return [
+    {
+      label:   'Alcance total',
+      display: reach.toLocaleString(),
+      width:   `${Math.min(100, Math.round((reach / REACH_REF) * 100))}%`,
+      color:   'bg-brand-primary',
+    },
+    {
+      label:   'Clicks',
+      display: clicks.toLocaleString(),
+      // clicks as % of reach (click-through rate, max 100%)
+      width:   `${reach > 0 ? Math.min(100, Math.round((clicks / reach) * 100 * 5)) : 0}%`,
+      color:   'bg-brand-accent',
+    },
+    {
+      label:   'Conversiones',
+      display: conversions.toLocaleString(),
+      // conversions as % of clicks (conversion rate, amplified for visibility)
+      width:   `${clicks > 0 ? Math.min(100, Math.round((conversions / clicks) * 100 * 10)) : 0}%`,
+      color:   'bg-brand-success',
+    },
+    {
+      label:   'Tasa de cierre',
+      display: `${closeRate}%`,
+      width:   `${Math.min(100, closeRate * 10)}%`,
+      color:   'bg-brand-warn',
+    },
+  ];
 });
 
-const subscriptionBadge = computed(() => {
-  if (!subscription.value) return 'Sin plan';
-  return subscription.value.status === 'active' ? subscription.value.plan_name : subscription.value.status;
-});
-
+// ── Subscription display ──────────────────────────────────────────────────
+const subscriptionBadge = computed(() =>
+  subscription.value?.status === 'active' ? subscription.value.plan_name : 'Sin plan'
+);
 const subscriptionText = computed(() => {
-  if (!subscription.value) return 'No hay suscripción asociada';
-  return `Expira: ${subscription.value.expires_at} · $${subscription.value.price}`;
+  if (!subscription.value) return 'No hay suscripción';
+  const date = new Date(subscription.value.expires_at).toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric' });
+  return `Expira: ${date} · $${subscription.value.price}`;
 });
 
-const normalizeList = (value: unknown) => {
-  if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
-  if (typeof value === "string") {
-    return value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-  }
+// ── Status helpers ────────────────────────────────────────────────────────
+const STATUS_LABELS: Record<string, string> = {
+  pending:     'Pendiente',
+  negotiating: 'Negociando',
+  accepted:    'Aceptada',
+  rejected:    'Rechazada',
+  draft_submitted:     'En revisión',
+  changes_requested:   'Cambios solicitados',
+  approved:    'Aprobada',
+  published:   'Publicada',
+  completed:   'Completada',
+};
+const statusLabel = (s: string) => STATUS_LABELS[s] ?? s;
+const statusClass = (s: string) => {
+  if (s === 'accepted' || s === 'approved' || s === 'published' || s === 'completed')
+    return 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/60';
+  if (s === 'negotiating')  return 'bg-amber-50 text-amber-700';
+  if (s === 'pending')      return 'bg-blue-50 text-blue-600';
+  if (s === 'rejected')     return 'bg-red-50 text-red-500';
+  return 'bg-slate-100 text-slate-500';
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const normalizeList = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value.map(String).filter(Boolean);
+  if (typeof value === 'string') return value.split(',').map(s => s.trim()).filter(Boolean);
   return [];
 };
+const isProfileComplete = (data: Record<string, unknown>) =>
+  ['fullName','birthDate','dui','country','city','niche','bio','availability','profilePhoto']
+    .every(k => String(data[k] ?? '').trim()) &&
+  normalizeList(data.socialAccounts).length > 0 &&
+  normalizeList(data.servicePricing).length > 0 &&
+  normalizeList(data.availablePlatforms).length > 0;
 
-const isProfileComplete = (data: Record<string, unknown>) => {
-  return (
-    String(data.fullName ?? "").trim() &&
-    String(data.birthDate ?? "").trim() &&
-    String(data.dui ?? "").trim() &&
-    String(data.country ?? "").trim() &&
-    String(data.city ?? "").trim() &&
-    String(data.niche ?? "").trim() &&
-    String(data.bio ?? "").trim() &&
-    normalizeList(data.socialAccounts).length > 0 &&
-    normalizeList(data.servicePricing).length > 0 &&
-    normalizeList(data.availablePlatforms).length > 0 &&
-    String(data.availability ?? "").trim() &&
-    String(data.profilePhoto ?? "").trim()
-  );
-};
+const formatList = (items: string[]) => items.length ? items.join(', ') : '—';
 
-const formatNumber = (value: number) => value.toLocaleString();
-
-const formatList = (items: string[]) => (items.length ? items.join(', ') : '-');
-
-const statusBadgeClass = (status: string) => {
-  if (status === 'accepted') return 'bg-brand-success/10 text-brand-success';
-  if (status === 'negotiating') return 'bg-brand-warn/10 text-brand-warn';
-  if (status === 'pending') return 'bg-brand-primary/10 text-brand-primary';
-  return 'bg-slate-100 text-slate-600';
-};
-
-const submissionsCount = (item: any) => item.submissions?.length || 0;
-
+// ── Load ──────────────────────────────────────────────────────────────────
 onMounted(() => {
-  const stored = localStorage.getItem("profile.influencer.data");
+  const stored = localStorage.getItem('profile.influencer.data');
   if (stored) {
     const data = JSON.parse(stored) as Record<string, unknown>;
     profileData.value = {
-      fullName: String(data.fullName ?? ""),
-      birthDate: String(data.birthDate ?? ""),
-      dui: String(data.dui ?? ""),
-      country: String(data.country ?? ""),
-      city: String(data.city ?? ""),
-      niche: String(data.niche ?? ""),
-      bio: String(data.bio ?? ""),
-      socialAccounts: normalizeList(data.socialAccounts),
+      fullName: String(data.fullName ?? ''), birthDate: String(data.birthDate ?? ''),
+      dui: String(data.dui ?? ''), country: String(data.country ?? ''),
+      city: String(data.city ?? ''), niche: String(data.niche ?? ''),
+      bio: String(data.bio ?? ''), socialAccounts: normalizeList(data.socialAccounts),
       servicePricing: normalizeList(data.servicePricing),
       availablePlatforms: normalizeList(data.availablePlatforms),
-      availability: String(data.availability ?? ""),
-      profilePhoto: String(data.profilePhoto ?? "")
+      availability: String(data.availability ?? ''), profilePhoto: String(data.profilePhoto ?? ''),
     };
-    profileComplete.value = Boolean(isProfileComplete(data));
-    localStorage.setItem("profile.influencer.complete", String(profileComplete.value));
+    profileComplete.value = isProfileComplete(data);
   }
 
   (async () => {
     const user = auth.getUser();
     const influencerId = user?.influencer_id || 'influencer-1';
 
-    const [influencerRes, subRes, itemsRes, submissionsRes, metricsRes, dbMod] = await Promise.all([
+    const [influencerRes, subRes, itemsRes, submissionsRes, metricsRes] = await Promise.all([
       api.getInfluencer(influencerId),
       api.getInfluencerSubscription(influencerId),
       api.listCampaignInfluencers(influencerId),
       api.listContentSubmissions(influencerId),
       api.listInfluencerMetrics(influencerId),
-      import('../../../../data.js')
     ]);
 
-    (window as any).db = dbMod.default;
+    if (influencerRes?.success) influencerName.value = influencerRes.influencer?.full_name || 'Influencer';
+    if (subRes?.success)        subscription.value   = subRes.subscription;
 
-    if (influencerRes?.success && influencerRes.influencer) {
-      influencerName.value = influencerRes.influencer.full_name;
-    }
-    if (subRes?.success) subscription.value = subRes.subscription;
-
-    const campaignInfluencers = itemsRes?.success ? itemsRes.items || [] : [];
-    campaignItems.value = campaignInfluencers;
+    const items = itemsRes?.success ? itemsRes.items ?? [] : [];
+    campaignItems.value = items;
 
     invitationSummary.value = {
-      total: campaignInfluencers.length,
-      pending: campaignInfluencers.filter((item: any) => item.status === 'pending').length,
-      negotiating: campaignInfluencers.filter((item: any) => item.status === 'negotiating').length,
-      accepted: campaignInfluencers.filter((item: any) => item.status === 'accepted').length,
-      approvedContent: campaignInfluencers.reduce((count: number, item: any) => count + (item.submissions || []).filter((s: any) => s.status === 'approved').length, 0)
+      total:           items.length,
+      pending:         items.filter((i: any) => i.status === 'pending').length,
+      negotiating:     items.filter((i: any) => i.status === 'negotiating').length,
+      accepted:        items.filter((i: any) => i.status === 'accepted').length,
+      approvedContent: items.reduce((n: number, i: any) =>
+        n + (i.submissions ?? []).filter((s: any) => s.status === 'approved').length, 0),
     };
 
-    const metrics = metricsRes?.success ? metricsRes.metrics || [] : [];
-    const reach = metrics.reduce((sum: number, item: any) => sum + (item.reach || 0), 0);
-    const clicks = metrics.reduce((sum: number, item: any) => sum + (item.clicks || 0), 0);
-    const conversions = metrics.reduce((sum: number, item: any) => sum + (item.conversions || 0), 0);
+    const metrics    = metricsRes?.success ? metricsRes.metrics ?? [] : [];
+    const reach      = metrics.reduce((s: number, m: any) => s + (m.reach || 0), 0);
+    const clicks     = metrics.reduce((s: number, m: any) => s + (m.clicks || 0), 0);
+    const conversions = metrics.reduce((s: number, m: any) => s + (m.conversions || 0), 0);
     metricSummary.value = {
-      reach,
-      clicks,
-      conversions,
-      engagementRate: profileData.value?.niche ? Number(((clicks / Math.max(reach, 1)) * 100).toFixed(2)) : 0,
-      closeRate: reach > 0 ? Number(((conversions / reach) * 100).toFixed(2)) : 0
+      reach, clicks, conversions,
+      engagementRate: reach > 0 ? Number(((clicks / reach) * 100).toFixed(2)) : 0,
+      closeRate:      reach > 0 ? Number(((conversions / reach) * 100).toFixed(2)) : 0,
     };
 
-    const submissions = submissionsRes?.success ? submissionsRes.submissions || [] : [];
+    const submissions = submissionsRes?.success ? submissionsRes.submissions ?? [] : [];
     recentActivity.value = [
-      ...campaignInfluencers.slice(-2).map((item: any) => ({
-        key: item.id,
-        title: `${item.campaign?.title || 'Campaña'} · ${item.status}`,
-        detail: `${item.company?.name || 'Empresa'} · ${item.brief?.call_to_action || 'Sin CTA aún'}`
+      ...items.slice(-3).map((i: any) => ({
+        key:    i.id,
+        title:  `${i.campaign?.title ?? 'Campaña'} · ${statusLabel(i.status)}`,
+        detail: `${i.company?.name ?? 'Empresa'} · ${i.brief?.call_to_action ?? 'Sin CTA aún'}`,
       })),
-      ...submissions.slice(-2).map((submission: any) => ({
-        key: submission.id,
-        title: `Submission ${submission.status}`,
-        detail: `${submission.content_url} · ${submission.feedback || 'Sin feedback'}`
-      }))
+      ...submissions.slice(-2).map((s: any) => ({
+        key:    s.id,
+        title:  `Entrega ${statusLabel(s.status)}`,
+        detail: s.feedback || 'Sin feedback',
+      })),
     ].slice(0, 5);
   })();
 });
-
-const logout = () => {
-  localStorage.removeItem("session.role");
-  router.push("/");
-};
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <section class="app-main">
+  <section class="app-shell">
     <slot />
   </section>
 </template>

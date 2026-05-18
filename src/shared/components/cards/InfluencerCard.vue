@@ -1,22 +1,22 @@
 <template>
-  <article class="rounded-3xl border border-brand-mist bg-white p-5 shadow-sm">
+  <article class="rounded-3xl border border-rose-200/60 bg-gradient-to-br from-rose-50/95 to-pink-50/90 p-5 shadow-lg backdrop-blur-sm">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <p class="text-sm font-semibold text-brand-primary">{{ niche }}</p>
-        <h3 class="text-lg font-semibold text-brand-ink">{{ name }}</h3>
+        <p class="text-xs font-semibold text-rose-600/80">{{ niche }}</p>
+        <h3 class="text-lg font-semibold text-slate-800">{{ name }}</h3>
         <p class="mt-1 text-sm text-slate-600">{{ followers }} seguidores · {{ engagementRate }} engagement</p>
       </div>
-      <span class="rounded-full bg-brand-primary/10 px-3 py-1 text-xs font-semibold text-brand-primary">{{ status }}</span>
+      <span class="rounded-full border border-rose-200/50 bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700">{{ status }}</span>
     </div>
 
     <div class="mt-4 grid grid-cols-2 gap-3 text-sm text-slate-600">
       <div>
-        <p class="text-slate-500">País</p>
-        <p class="font-semibold text-brand-ink">{{ country }}</p>
+        <p class="text-xs font-semibold text-slate-500">Pais</p>
+        <p class="text-base font-semibold text-slate-800">{{ country }}</p>
       </div>
       <div>
-        <p class="text-slate-500">Ciudad</p>
-        <p class="font-semibold text-brand-ink">{{ city }}</p>
+        <p class="text-xs font-semibold text-slate-500">Ciudad</p>
+        <p class="text-base font-semibold text-slate-800">{{ city }}</p>
       </div>
     </div>
 

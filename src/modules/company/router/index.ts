@@ -7,6 +7,7 @@ import CampaignDetailView from "../views/CampaignDetailView.vue";
 import BriefEditorView from "../views/BriefEditorView.vue";
 import CompanyConversationView from "../views/CompanyConversationView.vue";
 
+
 export const companyRoutes: RouteRecordRaw[] = [
   {
     path: "/onboarding/company",
@@ -34,12 +35,6 @@ export const companyRoutes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, role: 'company' }
   },
   {
-    path: "/company/invite",
-    name: "company-invite",
-    component: () => import('../views/InviteInfluencerView.vue'),
-    meta: { requiresAuth: true, role: 'company' }
-  },
-  {
     path: "/company/campaigns/:id",
     name: "company-campaign-detail",
     component: CampaignDetailView,
@@ -58,6 +53,18 @@ export const companyRoutes: RouteRecordRaw[] = [
     props: true
   }
   ,
+  {
+    path: "/company/profile",
+    name: "company-profile",
+    component: () => import("../views/CompanyProfileView.vue"),
+    meta: { requiresAuth: true, role: 'company' }
+  },
+  {
+    path: "/company/conversations",
+    name: "company-conversations",
+    component: () => import("../views/CompanyConversationsListView.vue"),
+    meta: { requiresAuth: true, role: 'company' }
+  },
   {
     path: "/company/wallet",
     name: "company-wallet",
